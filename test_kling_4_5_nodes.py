@@ -16,6 +16,9 @@ if torch is None:
 
 else:
     from kling_4_5_nodes import (
+        Kling45PreviewDraftToVideo,
+        Kling45PreviewImageToVideo,
+        Kling45PreviewTextToVideo,
         Kling45KeyframeToVideo,
         Kling45ReferenceToVideo,
         Kling45TextToVideo,
@@ -23,6 +26,31 @@ else:
 
 
     class Kling45NodeContractTests(unittest.TestCase):
+        @patch("kling_4_5_nodes._first_frame", return_value=torch.zeros(1, 2, 2, 3))
+        @patch("kling_4_5_nodes._poll", return_value={"video": "https://video.test/p.mp4"})
+        @patch("kling_4_5_nodes._submit", return_value="p-request")
+        def test_preview_nodes_use_kling_45_endpoints(self, submit, _poll, _frame):
+            with patch.dict("os.environ", {"KLING_MODEL": "kling-4.0-flash"}):
+                Kling45PreviewTextToVideo().run("A shot", "480p", 12, "auto", api_key="k")
+                self.assertEqual(submit.call_args.args[1], "kling-4.5-text-to-video")
+                self.assertEqual(
+                    submit.call_args.args[2],
+                    {"prompt": "A shot", "duration": 12, "resolution": "480p", "aspect_ratio": "auto"},
+                )
+                Kling45PreviewImageToVideo().run("1080p", 10, api_key="k", start_image_url="https://i.test/a.jpg")
+                self.assertEqual(submit.call_args.args[1], "kling-4.5-image-to-video")
+                self.assertEqual(
+                    submit.call_args.args[2],
+                    {"duration": 10, "resolution": "1080p", "start_image_url": "https://i.test/a.jpg"},
+                )
+                with self.assertRaises(ValueError):
+                    Kling45PreviewImageToVideo().run("1080p", 10, api_key="k")
+                Kling45PreviewDraftToVideo().run(" abc ", api_key="k")
+                self.assertEqual(submit.call_args.args[1], "kling-4.5-draft-to-video")
+                self.assertEqual(submit.call_args.args[2], {"request_id": "abc"})
+                with self.assertRaises(ValueError):
+                    Kling45PreviewDraftToVideo().run("  ", api_key="k")
+
         @patch("kling_4_5_nodes._first_frame", return_value=torch.zeros(1, 2, 2, 3))
         @patch("kling_4_5_nodes._poll", return_value={"video": "https://video.test/t2v.mp4"})
         @patch("kling_4_5_nodes._submit", return_value="t2v-request")

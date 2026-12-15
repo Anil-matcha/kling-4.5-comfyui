@@ -1,34 +1,47 @@
-# Kling 4.5 ComfyUI (Kling 4.5 API nodes; preview watch, works today on Kling 4.0)
+# Kling 4.5 ComfyUI (Kling 4.5 Preview nodes, plus Kling 4.0)
 
-> **Status: Kling 4.5 Preview is in early access at Kling AI and is not yet available on Muapi.** Kling AI has opened early access to Kling 4.5 Preview, but [Muapi](https://muapi.ai) has **no Kling 4.5 endpoint**. This repo invents no Kling 4.5 specs. The nodes work **today** against the live **Kling 4.0** endpoints, and the model slug prefix is configurable so they can be pointed at a Kling 4.5 slug if and when Muapi publishes one. Track the keyword at [muapi.ai/kling-4.5](https://muapi.ai/kling-4.5); see the live model at [muapi.ai/kling-4](https://muapi.ai/kling-4).
+> **Status: Kling 4.5 Preview is live on [Muapi](https://muapi.ai).** The Kling 4.5 Preview nodes generate 3-45 second videos at 1080p, or in a cheaper 480p Draft Mode that you convert to 1080p within 14 days. Kling 4.5 is a preview model, so limits and pricing may change; see [muapi.ai/kling-4.5](https://muapi.ai/kling-4.5). The original Kling 4.0 nodes are kept.
 
 ComfyUI custom nodes for Kling video generation through Muapi. Add one API Key node, connect it to a generation node, then connect `video_url` to Save Video and `first_frame` to ComfyUI's Preview Image node.
 
 ## Related Projects
 
-- [Kling-4.5-API](https://github.com/Anil-matcha/Kling-4.5-API): Python client for the same Kling 4.0 endpoints (Kling 4.5 preview watch).
+- [Kling-4.5-API](https://github.com/Anil-matcha/Kling-4.5-API): Python client for the Kling 4.5 Preview and Kling 4.0 endpoints.
 - [Kling-4.0-Flash-API](https://github.com/Anil-matcha/Kling-4.0-Flash-API): Python SDK and examples for Kling 4.0 and Kling 4.0 Flash.
 - [kling-4.5-mcp](https://github.com/Anil-matcha/kling-4.5-mcp) and [n8n-nodes-kling-45](https://github.com/Anil-matcha/n8n-nodes-kling-45): sibling MCP server and n8n nodes.
 - [Open-Generative-AI](https://github.com/Anil-matcha/Open-Generative-AI): open-source studio and model hub for generative image and video.
 
-## Model slug configuration
+## Kling 4.5 Preview nodes
 
-Endpoints are built as `<prefix>-text-to-video`, `<prefix>-keyframe-to-video`, and `<prefix>-reference-to-video`, where `<prefix>` comes from the `KLING_MODEL` environment variable (default `kling-4.0`).
+The three Kling 4.5 Preview nodes always call the `kling-4.5-*` endpoints.
+
+| Node | What it does |
+| --- | --- |
+| Kling 4.5 Preview Text-to-Video | 3-45 s clip from a prompt; `resolution` 1080p or 480p draft; `aspect_ratio` `auto`/`16:9`/`9:16`/`1:1`/`4:3`/`3:4`/`21:9`. |
+| Kling 4.5 Preview Image-to-Video | Animates a start image, an end image or both (ComfyUI `IMAGE` or URL); optional prompt using `@image_1` (start) and `@image_2` (end). |
+| Kling 4.5 Preview Draft-to-Video (480p → 1080p) | Takes the `request_id` output of a 480p generation and returns the 1080p version within 14 days. |
+
+**Pricing** (per second of requested duration): `$0.066` at 480p (Draft Mode), `$0.246` at 1080p; draft-to-video is `$0.246` per second of the draft. **Draft workflow:** run a Preview node with `480p`, check the result, then connect its `request_id` output to **Draft-to-Video**.
+
+## Kling 4.0 model slug configuration
+
+The Kling 4.0 nodes build endpoints as `<prefix>-text-to-video`, `<prefix>-keyframe-to-video`, and `<prefix>-reference-to-video`, where `<prefix>` comes from the `KLING_MODEL` environment variable (default `kling-4.0`). `KLING_MODEL` does not affect the Kling 4.5 Preview nodes.
 
 ```bash
-export KLING_MODEL="kling-4.0"   # default, live today
+export KLING_MODEL="kling-4.0"   # default
 ```
-
-Setting `KLING_MODEL=kling-4.5` would produce `kling-4.5-text-to-video` and so on, but **that slug naming is an unverified assumption** about how Muapi might name a Kling 4.5 model once it is published. Until then such requests will fail. Keep the default.
 
 ## Included nodes
 
 | Node | What it does |
 | --- | --- |
 | Kling Video API Key | Stores one Muapi API key for the workflow. |
-| Kling Text-to-Video (4.0 live, 4.5-ready) | Generates a 720p/1080p/4K clip from a text prompt. |
-| Kling Keyframe-to-Video (4.0 live, 4.5-ready) | Animates a first frame (ComfyUI image or URL), optionally ending on a last frame. |
-| Kling Reference-to-Video (4.0 live, 4.5-ready) | Uses reference images and videos to guide a clip. |
+| Kling 4.5 Preview Text-to-Video | See above. |
+| Kling 4.5 Preview Image-to-Video | See above. |
+| Kling 4.5 Preview Draft-to-Video | See above. |
+| Kling 4.0 Text-to-Video | Generates a 720p/1080p/4K clip from a text prompt. |
+| Kling 4.0 Keyframe-to-Video | Animates a first frame (ComfyUI image or URL), optionally ending on a last frame. |
+| Kling 4.0 Reference-to-Video | Uses reference images and videos to guide a clip. |
 | Kling Save Video | Downloads a generated URL to `ComfyUI/output` and returns decoded frames. |
 
 ## Installation
@@ -79,13 +92,16 @@ Connect **Load Image → image** on **Kling Keyframe-to-Video**. The node upload
 
 The reference node provides five image slots and three video slots (the API accepts up to 10 images and 5 videos). Image slots accept a connected `IMAGE` or a URL/path field. Video slots accept a URL/path field or a file from `ComfyUI/input`; a URL/path overrides the dropdown. At least one image or video reference is required. Mention media in the prompt as `@image_1`, `@video_1`. Enable `keep_original_sound` to keep the reference videos' audio.
 
-## API contract (Kling 4.0, live)
+## API contract
 
-| Workflow | Endpoint (default prefix) |
+| Workflow | Endpoint |
 | --- | --- |
-| Text-to-video | `POST /api/v1/kling-4.0-text-to-video` |
-| Keyframe-to-video | `POST /api/v1/kling-4.0-keyframe-to-video` |
-| Reference-to-video | `POST /api/v1/kling-4.0-reference-to-video` |
+| Kling 4.5 text-to-video | `POST /api/v1/kling-4.5-text-to-video` |
+| Kling 4.5 image-to-video | `POST /api/v1/kling-4.5-image-to-video` |
+| Kling 4.5 draft-to-video | `POST /api/v1/kling-4.5-draft-to-video` |
+| Kling 4.0 text-to-video (default prefix) | `POST /api/v1/kling-4.0-text-to-video` |
+| Kling 4.0 keyframe-to-video | `POST /api/v1/kling-4.0-keyframe-to-video` |
+| Kling 4.0 reference-to-video | `POST /api/v1/kling-4.0-reference-to-video` |
 | Poll task | `GET /api/v1/predictions/{request_id}/result` |
 | Upload local media | `POST /api/v1/upload_file` |
 
