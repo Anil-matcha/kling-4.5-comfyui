@@ -18,8 +18,8 @@ The three Kling 4.5 Preview nodes always call the `kling-4.5-*` endpoints.
 | Node | What it does |
 | --- | --- |
 | Kling 4.5 Preview Text-to-Video | 3-45 s clip from a prompt; `resolution` 1080p or 480p draft; `aspect_ratio` `auto`/`16:9`/`9:16`/`1:1`/`4:3`/`3:4`/`21:9`. |
-| Kling 4.5 Preview Image-to-Video | Animates a start image, an end image or both (ComfyUI `IMAGE` or URL); optional prompt using `@image_1` (start) and `@image_2` (end). |
-| Kling 4.5 Preview Draft-to-Video (480p → 1080p) | Takes the `request_id` output of a 480p generation and returns the 1080p version within 14 days. |
+| Kling 4.5 Preview Image-to-Video | Animates a required start image with an optional end image (ComfyUI `IMAGE` or URL); optional prompt using `@image_1` (start) and `@image_2` (end). |
+| Kling 4.5 Preview Draft-to-Video (480p → 1080p) | Takes the `request_id` output of a 480p generation and renders that exact video at 1080p (same motion, audio, duration and aspect ratio) within 14 days. |
 
 **Pricing** (per second of requested duration): `$0.066` at 480p (Draft Mode), `$0.246` at 1080p; draft-to-video is `$0.246` per second of the draft. **Draft workflow:** run a Preview node with `480p`, check the result, then connect its `request_id` output to **Draft-to-Video**.
 

@@ -651,13 +651,12 @@ class Kling45PreviewImageToVideo(_Kling45GenerationNode):
         key = _load_api_key(api_key)
         start = _upload_image(key, start_image) if start_image is not None else _resolve_media_ref(key, start_image_url, "image")
         end = _upload_image(key, end_image) if end_image is not None else _resolve_media_ref(key, end_image_url, "image")
-        if not start and not end:
-            raise ValueError("Connect a start or end IMAGE, or provide start_image_url / end_image_url.")
+        if not start:
+            raise ValueError("Connect a start IMAGE or provide start_image_url (the end image is optional).")
         payload = {"duration": int(duration), "resolution": resolution}
         if prompt and prompt.strip():
             payload["prompt"] = prompt.strip()
-        if start:
-            payload["start_image_url"] = start
+        payload["start_image_url"] = start
         if end:
             payload["end_image_url"] = end
         return self._complete(key, "kling-4.5-image-to-video", payload, "Kling 4.5 I2V")
