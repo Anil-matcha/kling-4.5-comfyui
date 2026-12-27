@@ -18,6 +18,7 @@ else:
     from kling_4_5_nodes import (
         Kling45PreviewDraftToVideo,
         Kling45PreviewImageToVideo,
+        Kling45PreviewReferenceToVideo,
         Kling45PreviewTextToVideo,
         Kling45KeyframeToVideo,
         Kling45ReferenceToVideo,
@@ -45,6 +46,11 @@ else:
                 )
                 with self.assertRaises(ValueError):
                     Kling45PreviewImageToVideo().run("1080p", 10, api_key="k")
+                Kling45PreviewReferenceToVideo().run("@Image1 waves", "1080p", 10, "auto", api_key="k", image_url_1="https://i.test/a.jpg")
+                self.assertEqual(submit.call_args.args[1], "kling-4.5-reference-to-video")
+                self.assertEqual(submit.call_args.args[2]["images_list"], ["https://i.test/a.jpg"])
+                with self.assertRaises(ValueError):
+                    Kling45PreviewReferenceToVideo().run("x", "1080p", 10, "auto", api_key="k")
                 Kling45PreviewDraftToVideo().run(" abc ", api_key="k")
                 self.assertEqual(submit.call_args.args[1], "kling-4.5-draft-to-video")
                 self.assertEqual(submit.call_args.args[2], {"request_id": "abc"})

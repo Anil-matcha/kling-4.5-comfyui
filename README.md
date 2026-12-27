@@ -1,6 +1,6 @@
 # Kling 4.5 ComfyUI (Kling 4.5 Preview nodes, plus Kling 4.0)
 
-> **Status: Kling 4.5 Preview is live on [Muapi](https://muapi.ai).** The Kling 4.5 Preview nodes generate 3-45 second videos at 1080p, or in a cheaper 480p Draft Mode that you convert to 1080p within 14 days. Kling 4.5 is a preview model, so limits and pricing may change; see [muapi.ai/kling-4.5](https://muapi.ai/kling-4.5). The original Kling 4.0 nodes are kept.
+> **Status: Kling 4.5 Preview is live on [Muapi](https://muapi.ai).** The Kling 4.5 Preview nodes generate 3-45 second videos at 1080p, or in a cheaper 480p Draft Mode that you convert to 1080p within 7 days. Kling 4.5 is a preview model, so limits and pricing may change; see [muapi.ai/kling-4.5](https://muapi.ai/kling-4.5). The original Kling 4.0 nodes are kept.
 
 ComfyUI custom nodes for Kling video generation through Muapi. Add one API Key node, connect it to a generation node, then connect `video_url` to Save Video and `first_frame` to ComfyUI's Preview Image node.
 
@@ -13,13 +13,14 @@ ComfyUI custom nodes for Kling video generation through Muapi. Add one API Key n
 
 ## Kling 4.5 Preview nodes
 
-The three Kling 4.5 Preview nodes always call the `kling-4.5-*` endpoints.
+The four Kling 4.5 Preview nodes always call the `kling-4.5-*` endpoints.
 
 | Node | What it does |
 | --- | --- |
 | Kling 4.5 Preview Text-to-Video | 3-45 s clip from a prompt; `resolution` 1080p or 480p draft; `aspect_ratio` `auto`/`16:9`/`9:16`/`1:1`/`4:3`/`3:4`/`21:9`. |
 | Kling 4.5 Preview Image-to-Video | Animates a required start image with an optional end image (ComfyUI `IMAGE` or URL); optional prompt using `@image_1` (start) and `@image_2` (end). |
-| Kling 4.5 Preview Draft-to-Video (480p → 1080p) | Takes the `request_id` output of a 480p generation and renders that exact video at 1080p (same motion, audio, duration and aspect ratio) within 14 days. |
+| Kling 4.5 Preview Reference-to-Video | Keeps characters, products and settings from 1-9 reference images (ComfyUI `IMAGE` or URL); refer to them as `@Image1`, `@Image2`; `aspect_ratio` defaults to `auto`. |
+| Kling 4.5 Preview Draft-to-Video (480p → 1080p) | Takes the `request_id` output of a 480p generation and renders that exact video at 1080p (same motion, audio, duration and aspect ratio) within 7 days. |
 
 **Pricing** (per second of requested duration): `$0.066` at 480p (Draft Mode), `$0.246` at 1080p; draft-to-video is `$0.246` per second of the draft. **Draft workflow:** run a Preview node with `480p`, check the result, then connect its `request_id` output to **Draft-to-Video**.
 
@@ -38,6 +39,7 @@ export KLING_MODEL="kling-4.0"   # default
 | Kling Video API Key | Stores one Muapi API key for the workflow. |
 | Kling 4.5 Preview Text-to-Video | See above. |
 | Kling 4.5 Preview Image-to-Video | See above. |
+| Kling 4.5 Preview Reference-to-Video | See above. |
 | Kling 4.5 Preview Draft-to-Video | See above. |
 | Kling 4.0 Text-to-Video | Generates a 720p/1080p/4K clip from a text prompt. |
 | Kling 4.0 Keyframe-to-Video | Animates a first frame (ComfyUI image or URL), optionally ending on a last frame. |
@@ -98,6 +100,7 @@ The reference node provides five image slots and three video slots (the API acce
 | --- | --- |
 | Kling 4.5 text-to-video | `POST /api/v1/kling-4.5-text-to-video` |
 | Kling 4.5 image-to-video | `POST /api/v1/kling-4.5-image-to-video` |
+| Kling 4.5 reference-to-video | `POST /api/v1/kling-4.5-reference-to-video` |
 | Kling 4.5 draft-to-video | `POST /api/v1/kling-4.5-draft-to-video` |
 | Kling 4.0 text-to-video (default prefix) | `POST /api/v1/kling-4.0-text-to-video` |
 | Kling 4.0 keyframe-to-video | `POST /api/v1/kling-4.0-keyframe-to-video` |

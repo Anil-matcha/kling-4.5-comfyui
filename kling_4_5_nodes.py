@@ -1,7 +1,8 @@
 """ComfyUI nodes for Kling video generation through Muapi.
 
 Kling 4.5 Preview is live on Muapi: the "Kling 4.5 Preview" nodes call kling-4.5-text-to-video,
-kling-4.5-image-to-video and kling-4.5-draft-to-video (3-45 seconds, 1080p or 480p Draft Mode).
+kling-4.5-image-to-video,
+kling-4.5-reference-to-video and kling-4.5-draft-to-video (3-45 seconds, 1080p or 480p Draft Mode).
 The original Kling 4.0 nodes are kept; their model slug prefix is configurable via the
 KLING_MODEL env var (default "kling-4.0") and does not affect the Kling 4.5 Preview nodes.
 
@@ -590,7 +591,7 @@ def _kling_45_inputs(aspect_ratios=None):
         ),
         "resolution": (
             _KLING_45_RESOLUTIONS,
-            {"default": "1080p", "tooltip": "1080p is $0.246/s. 480p is a cheaper Draft Mode ($0.066/s) that can be converted with the Draft-to-Video node within 14 days."},
+            {"default": "1080p", "tooltip": "1080p is $0.246/s. 480p is a cheaper Draft Mode ($0.066/s) that can be converted with the Draft-to-Video node within 7 days."},
         ),
         "duration": (_KLING_45_DURATIONS, {"default": 10}),
     }
@@ -662,6 +663,45 @@ class Kling45PreviewImageToVideo(_Kling45GenerationNode):
         return self._complete(key, "kling-4.5-image-to-video", payload, "Kling 4.5 I2V")
 
 
+class Kling45PreviewReferenceToVideo(_Kling45GenerationNode):
+    @classmethod
+    def INPUT_TYPES(cls):
+        required = _kling_45_inputs(_KLING_45_ASPECT_RATIOS)
+        required["aspect_ratio"] = (_KLING_45_ASPECT_RATIOS, {"default": "auto"})
+        optional = {"api_key": ("STRING", {"multiline": False, "default": ""})}
+        for index in range(1, 10):
+            optional[f"image_{index}"] = ("IMAGE",)
+            optional[f"image_url_{index}"] = (
+                "STRING",
+                {"multiline": False, "default": "", "tooltip": "Remote URL or local path; used when the IMAGE slot is empty."},
+            )
+        return {"required": required, "optional": optional}
+
+    RETURN_TYPES = ("STRING", "IMAGE", "STRING")
+    RETURN_NAMES = ("video_url", "first_frame", "request_id")
+    FUNCTION = "run"
+    CATEGORY = "🎬 Kling Video"
+
+    def run(self, prompt, resolution, duration, aspect_ratio, api_key="", **kwargs):
+        key = _load_api_key(api_key)
+        images = []
+        for index in range(1, 10):
+            image = kwargs.get(f"image_{index}")
+            url = _upload_image(key, image) if image is not None else _resolve_media_ref(key, kwargs.get(f"image_url_{index}", ""), "image")
+            if url:
+                images.append(url)
+        if not images:
+            raise ValueError("Connect at least one reference IMAGE or provide an image URL.")
+        payload = {
+            "prompt": prompt.strip(),
+            "images_list": images,
+            "duration": int(duration),
+            "resolution": resolution,
+            "aspect_ratio": aspect_ratio,
+        }
+        return self._complete(key, "kling-4.5-reference-to-video", payload, "Kling 4.5 R2V")
+
+
 class Kling45PreviewDraftToVideo(_Kling45GenerationNode):
     @classmethod
     def INPUT_TYPES(cls):
@@ -669,7 +709,7 @@ class Kling45PreviewDraftToVideo(_Kling45GenerationNode):
             "required": {
                 "draft_request_id": (
                     "STRING",
-                    {"multiline": False, "default": "", "tooltip": "request_id of a completed 480p Kling 4.5 draft from your account (under 14 days old). Billed $0.246 per second of the draft."},
+                    {"multiline": False, "default": "", "tooltip": "request_id of a completed 480p Kling 4.5 draft from your account (under 7 days old). Billed $0.246 per second of the draft."},
                 ),
             },
             "optional": {"api_key": ("STRING", {"multiline": False, "default": ""})},
@@ -693,6 +733,7 @@ NODE_CLASS_MAPPINGS = {
     "Kling45ApiKey": Kling45ApiKey,
     "Kling45PreviewTextToVideo": Kling45PreviewTextToVideo,
     "Kling45PreviewImageToVideo": Kling45PreviewImageToVideo,
+    "Kling45PreviewReferenceToVideo": Kling45PreviewReferenceToVideo,
     "Kling45PreviewDraftToVideo": Kling45PreviewDraftToVideo,
     "Kling45TextToVideo": Kling45TextToVideo,
     "Kling45KeyframeToVideo": Kling45KeyframeToVideo,
@@ -703,6 +744,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "Kling45ApiKey": "🔑 Kling Video API Key",
     "Kling45PreviewTextToVideo": "🎬 Kling 4.5 Preview Text-to-Video",
     "Kling45PreviewImageToVideo": "🎬 Kling 4.5 Preview Image-to-Video",
+    "Kling45PreviewReferenceToVideo": "🎬 Kling 4.5 Preview Reference-to-Video",
     "Kling45PreviewDraftToVideo": "🎬 Kling 4.5 Preview Draft-to-Video (480p → 1080p)",
     "Kling45TextToVideo": "🎬 Kling 4.0 Text-to-Video",
     "Kling45KeyframeToVideo": "🎬 Kling 4.0 Keyframe-to-Video",
